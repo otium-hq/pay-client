@@ -15,8 +15,8 @@ class CardPersonaliserTest {
 	private fun ByteArray.hex(): String = joinToString("") { "%02X".format(it) }
 	private fun arqc(gpoResponse: String): String = gpoResponse.substringAfter("9F2608").take(16)
 
-	private fun personalised(): EmvCard = EmvCard(EmvCard.PROTOCOL_CONTACTLESS).also {
-		CardPersonaliser.personalise(it, data)
+	private fun personalised(atc: Int = 0): EmvCard = EmvCard(EmvCard.PROTOCOL_CONTACTLESS).also {
+		CardPersonaliser.personalise(it, data, atc)
 		it.reset()
 	}
 
@@ -69,7 +69,7 @@ class CardPersonaliserTest {
 			reset()
 		}
 		reference.transmit(hex("00A4040007AFFFFFFFFF123400"))
-		val card = personalised()
+		val card = personalised(atc = 0x00F0) // the fixture's ATC, part of the MAC input
 		card.transmit(hex("00A4040007A000000003101000"))
 
 		// Act
@@ -80,5 +80,18 @@ class CardPersonaliserTest {
 		// Assert
 		assertEquals(referenceResponse, 16, expected.length)
 		assertEquals(expected, actual)
+	}
+
+	@Test
+	fun continuesFromStoredAtc() {
+		// Arrange
+		val card = personalised(atc = 0x01F4)
+		card.transmit(hex("00A4040007A000000003101000"))
+
+		// Act
+		val response = card.transmit(hex(gpo)).hex()
+
+		// Assert: the tap uses the next ATC
+		assertTrue(response, response.contains("9F360201F5"))
 	}
 }

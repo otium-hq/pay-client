@@ -6,7 +6,7 @@ import java.time.YearMonth
 
 /**
  * Turns a pay-server card (CardData) into a simulator card that answers like a Visa contactless (qVSDC) card.
- * Online-only: no offline data authentication, the issuer checks the ARQC.
+ * Online-only: no offline data authentication, the issuer checks the ARQC. `atc` is the last used ATC.
  */
 object CardPersonaliser {
 	private const val SIM_AID = "AF FF FF FF FF 12 34"
@@ -20,20 +20,20 @@ object CardPersonaliser {
 	private const val SERVICE_CODE = "221"
 	private const val TRACK2_DISCRETIONARY = "09999"
 
-	fun personalise(card: EmvCard, data: CardData) {
+	fun personalise(card: EmvCard, data: CardData, atc: Int) {
 		require(data.profile == "visa-cvn18") { "Unsupported profile ${data.profile}" }
 		// Reason: the sim's Visa profile is installed under a private AID; both AIDs are 7 bytes,
 		// so swapping the text keeps every Lc valid, PPSE directory entry (4F) included
 		for (name in PROFILE_SCRIPTS) {
 			card.personalize(ApduScript.parse(scriptText(name).replace(SIM_AID, VISA_AID)))
 		}
-		card.personalize(ApduScript.parse(cardScript(data)))
+		card.personalize(ApduScript.parse(cardScript(data, atc)))
 	}
 
 	private fun scriptText(name: String): String =
 		ApduScript::class.java.getResourceAsStream("/emvcardsimulator/scripts/$name")!!.use { it.readBytes().decodeToString() }
 
-	private fun cardScript(data: CardData): String {
+	private fun cardScript(data: CardData, atc: Int): String {
 		val expiryDay = YearMonth.of(2000 + data.expiry.take(2).toInt(), data.expiry.takeLast(2).toInt()).atEndOfMonth().dayOfMonth
 		val track2 = (data.pan + "D" + data.expiry + SERVICE_CODE + TRACK2_DISCRETIONARY).let { if (it.length % 2 == 1) it + "F" else it }
 		return listOf(
@@ -45,6 +45,8 @@ object CardPersonaliser {
 			tag("5F 34", data.psn),
 			tag("5F 24", data.expiry + "%02d".format(expiryDay)),
 			tag("00 57", track2),
+			// Reason: the counter must keep rising across app restarts, so it's restored from storage
+			tag("9F 36", "%04X".format(atc)),
 			// Online-only: AIP without (f)DDA; GPO and record templates drop the ODA tags (9F4B, 9F69, 9F4A)
 			tag("00 82", "0000"),
 			"80 02 00 01 10 00 82 00 94 00 57 9F 10 9F 26 9F 27 9F 36 9F 6C",

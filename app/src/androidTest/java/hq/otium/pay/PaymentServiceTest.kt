@@ -19,7 +19,7 @@ class PaymentServiceTest {
 		// Arrange
 		val data = CardData("4761739001010010", "01", "2912", "visa-cvn18", "2F02C8B0E9CBC7B05B5167F7A1CDE6E5")
 		val card = HceCard(EmvCard(EmvCard.PROTOCOL_CONTACTLESS).apply {
-			CardPersonaliser.personalise(this, data)
+			CardPersonaliser.personalise(this, data, atc = 0)
 			reset()
 		})
 

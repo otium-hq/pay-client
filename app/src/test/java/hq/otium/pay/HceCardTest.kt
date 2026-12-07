@@ -49,4 +49,18 @@ class HceCardTest {
 		val gpo = card.process(hex("80 A8 00 00 02 83 00 00"))
 		assertNotEquals("9000", gpo.copyOfRange(gpo.size - 2, gpo.size).hex())
 	}
+
+	@Test
+	fun deactivationReportsAtc() {
+		// Arrange
+		val card = HceCard(simulatorCard())
+		card.process(hex("00 A4 04 00 07 AF FF FF FF FF 12 34 00"))
+		card.process(hex("80 A8 00 00 02 83 00 00")) // GPO increments the ATC
+
+		// Act
+		val atc = card.deactivated()
+
+		// Assert: base script sets ATC 00F0
+		assertEquals(0x00F1, atc)
+	}
 }

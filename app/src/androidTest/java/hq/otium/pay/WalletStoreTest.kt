@@ -33,4 +33,21 @@ class WalletStoreTest {
 		assertFalse(raw, raw.contains(card.mkAc))
 		assertFalse(raw, raw.contains("owner-token"))
 	}
+
+	@Test
+	fun atcPersistsAndResetsForNewCard() {
+		// Arrange
+		val store = WalletStore(prefs, SecretBox(WalletStore.keystoreKey()))
+		val card = CardData("4761739001010010", "01", "2912", "visa-cvn18", "2F02C8B0E9CBC7B05B5167F7A1CDE6E5")
+		store.saveCard(card)
+
+		// Act
+		store.saveAtc(42)
+		val saved = store.atc()
+		store.saveCard(card.copy(pan = "4761739001010028"))
+
+		// Assert
+		assertEquals(42, saved)
+		assertEquals(0, store.atc())
+	}
 }

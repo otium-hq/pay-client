@@ -17,13 +17,14 @@ class PaymentService : HostApduService() {
 
 	override fun onDeactivated(reason: Int) {
 		Log.i(TAG, "deactivated, reason $reason")
-		current?.deactivated()
+		current?.deactivated()?.let { WalletStore.open(this).saveAtc(it) }
 	}
 
 	// Personalised on the first tap after start or card setup (~120 ms), then kept for the process
-	private fun card(): HceCard? = current ?: WalletStore.open(this).card()?.let { data ->
+	private fun card(): HceCard? = current ?: WalletStore.open(this).let { store ->
+		val data = store.card() ?: return null
 		HceCard(EmvCard(EmvCard.PROTOCOL_CONTACTLESS).apply {
-			CardPersonaliser.personalise(this, data)
+			CardPersonaliser.personalise(this, data, store.atc())
 			reset()
 		}).also { current = it }
 	}

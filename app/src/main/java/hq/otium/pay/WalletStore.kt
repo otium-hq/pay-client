@@ -30,7 +30,15 @@ class WalletStore(private val prefs: SharedPreferences, private val box: SecretB
 			.putString("card_expiry", card.expiry)
 			.putString("card_profile", card.profile)
 			.putString("card_mk_ac", box.seal(card.mkAc))
+			.putInt("card_atc", 0) // a new card starts counting from zero
 			.apply()
+	}
+
+	/** Last ATC the card used; restored at personalisation so it never repeats. */
+	fun atc(): Int = prefs.getInt("card_atc", 0)
+
+	fun saveAtc(atc: Int) {
+		prefs.edit().putInt("card_atc", atc).apply()
 	}
 
 	fun card(): CardData? {
