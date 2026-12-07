@@ -1,0 +1,3 @@
+[submodule "emv-card-simulator"]
+	path = emv-card-simulator
+	url = https://gitlab.com/otium-hq/emv-card-simulator.git
