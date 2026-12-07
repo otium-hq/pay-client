@@ -12,5 +12,5 @@ AIDs with an EMV card from the [emv-card-simulator](https://gitlab.com/otium-hq/
 
 | Phone / OS | Wallet role | Payment AIDs route to HCE | Status |
 |---|---|---|---|
-| Pixel, stock Android (Google Wallet installed) | ? | ? | pending |
+| Pixel 8, stock Android 16 (Google Wallet installed) | yes, granted via role prompt | registered: `dumpsys nfc` shows PaymentService as *DEFAULT* for PPSE and A0000000031010 | 2026-12-07; a real SELECT awaits a reader (ACR1252U) |
 | LineageOS + microG | ? | ? | open: no LineageOS phone yet |
