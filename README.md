@@ -8,6 +8,18 @@ AIDs with an EMV card from the [emv-card-simulator](https://gitlab.com/otium-hq/
     git submodule update --init
     ./gradlew :app:testDebugUnitTest :app:assembleDebug
 
+On-device tests (Pixel over adb). `connectedDebugAndroidTest` uninstalls the app afterwards, which drops the Wallet
+role, so install and run instead:
+
+    ./gradlew :app:installDebug :app:installDebugAndroidTest
+    adb shell am instrument -w hq.otium.pay.test/androidx.test.runner.AndroidJUnitRunner
+
+## Card setup
+
+Open the app, enter the pay-server URL (https only) and owner token, tap **Set up card**. The app calls `POST /cards`,
+stores MK_AC and the token sealed with an Android Keystore AES key, and personalises a Visa CVN 18 contactless card
+(AID A0000000031010, online-only, no ODA) on the next tap.
+
 ## Device checks
 
 | Phone / OS | Wallet role | Payment AIDs route to HCE | Status |

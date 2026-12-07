@@ -1,14 +1,13 @@
 package hq.otium.pay
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import org.junit.Assert.assertEquals
+import emvcardsimulator.api.EmvCard
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Runs the card on ART: proves jcardsim and the simulator applets work on a real device, no reader needed.
+ * Runs the personalised card on ART: proves jcardsim and the simulator applets work on a real device, no reader needed.
  */
 @RunWith(AndroidJUnit4::class)
 class PaymentServiceTest {
@@ -16,22 +15,21 @@ class PaymentServiceTest {
 	private fun ByteArray.hex(): String = joinToString("") { "%02X".format(it) }
 
 	@Test
-	fun contactlessFlowReturnsArqcOnDevice() {
+	fun visaFlowReturnsArqcOnDevice() {
 		// Arrange
-		// Reason: HostApduService builds a Handler in its constructor, so it needs a Looper thread
-		lateinit var service: PaymentService
-		InstrumentationRegistry.getInstrumentation().runOnMainSync { service = PaymentService() }
-		val cdol1 = "00 00 00 00 01 00 00 00 00 00 00 00 02 46 00 00 00 00 00 09 78 26 10 04 00 12 34 56 78"
+		val data = CardData("4761739001010010", "01", "2912", "visa-cvn18", "2F02C8B0E9CBC7B05B5167F7A1CDE6E5")
+		val card = HceCard(EmvCard(EmvCard.PROTOCOL_CONTACTLESS).apply {
+			CardPersonaliser.personalise(this, data)
+			reset()
+		})
 
 		// Act
-		service.processCommandApdu(hex("00 A4 04 00 0E 32 50 41 59 2E 53 59 53 2E 44 44 46 30 31 00"), null)
-		service.processCommandApdu(hex("00 A4 04 00 07 AF FF FF FF FF 12 34 00"), null)
-		service.processCommandApdu(hex("80 A8 00 00 02 83 00 00"), null)
-		val genAc = service.processCommandApdu(hex("80 AE 80 00 1D $cdol1 00"), null)
+		card.process(hex("00A404000E325041592E5359532E444446303100")) // SELECT PPSE
+		card.process(hex("00A4040007A000000003101000")) // SELECT Visa AID
+		val gpo = card.process(hex("80A8000023 8321 36004000 000000001000 000000000000 0840 0000000000 0840 261207 00 12345678 00")).hex()
 
-		// Assert
-		assertEquals("9000", genAc.copyOfRange(genAc.size - 2, genAc.size).hex())
-		assertTrue(genAc.hex(), genAc.hex().contains("9F270180"))
-		assertTrue(genAc.hex(), genAc.hex().contains("9F2608"))
+		// Assert: qVSDC returns the ARQC (9F26) in the GPO response
+		assertTrue(gpo, gpo.endsWith("9000"))
+		assertTrue(gpo, gpo.contains("9F2608"))
 	}
 }
