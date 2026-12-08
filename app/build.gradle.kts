@@ -44,3 +44,12 @@ dependencies {
 	androidTestImplementation(libs.androidx.test.runner)
 	androidTestImplementation(libs.androidx.test.ext.junit)
 }
+
+// Test tool: ./gradlew :app:virtualCard --args="<card.json> [host] [port]" serves the card to vsmartcard-vpcd
+tasks.register<JavaExec>("virtualCard") {
+	dependsOn("compileDebugUnitTestKotlin")
+	mainClass.set("hq.otium.pay.VirtualCardKt")
+	val classes = layout.buildDirectory.dir("intermediates/built_in_kotlinc")
+	classpath = files(classes.map { it.dir("debugUnitTest/compileDebugUnitTestKotlin/classes") }, classes.map { it.dir("debug/compileDebugKotlin/classes") }) +
+		configurations["debugUnitTestRuntimeClasspath"]
+}

@@ -20,6 +20,10 @@ Open the app, enter the pay-server URL (https only) and owner token, tap **Set u
 stores MK_AC and the token sealed with an Android Keystore AES key, and personalises a Visa CVN 18 contactless card
 (AID A0000000031010, online-only, no ODA) on the next tap.
 
+## Virtual card (no reader)
+
+`./gradlew :app:virtualCard --args="<card.json> [host] [port]"` personalises the card from a `POST /cards` response body with the real `CardPersonaliser` and connects it to vsmartcard-vpcd (default `localhost:35963`), so a PC/SC terminal such as emvpt can tap it. It prints `card connected` once it is attached, and each power-off ends a tap. The ATC is kept in `<card.json>.atc` across taps and restarts. It is test code and is not in the APK.
+
 ## Device checks
 
 | Phone / OS | Wallet role | Payment AIDs route to HCE | Status |
