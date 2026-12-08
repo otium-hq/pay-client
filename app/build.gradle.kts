@@ -69,11 +69,12 @@ val payServerUrl = (cfgOverrides["payServer"] ?: cfgDefaults.getValue("payServer
 tasks.register("cardSetup") {
 	dependsOn("installDebug", "installDebugAndroidTest")
 	val exec = providers
+	val url = payServerUrl // Reason: doLast must not reach into the build script (configuration cache)
 	doLast {
 		val token = System.getenv("PAY_OWNER_TOKEN") ?: error("PAY_OWNER_TOKEN not set")
 		val output = exec.exec {
 			commandLine("adb", "shell", "am", "instrument", "-w", "-e", "class", "hq.otium.pay.CardSetupTest",
-				"-e", "payServerUrl", payServerUrl, "-e", "payServerToken", token, "hq.otium.pay.test/androidx.test.runner.AndroidJUnitRunner")
+				"-e", "payServerUrl", url, "-e", "payServerToken", token, "hq.otium.pay.test/androidx.test.runner.AndroidJUnitRunner")
 		}.standardOutput.asText.get()
 		println(output)
 		// Reason: am instrument exits 0 even when the test fails
