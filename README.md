@@ -16,9 +16,17 @@ role, so install and run instead:
 
 ## Card setup
 
-Open the app, enter the pay-server URL (https only) and owner token, tap **Set up card**. The app calls `POST /cards`,
-stores MK_AC and the token sealed with an Android Keystore AES key, and personalises a Visa CVN 18 contactless card
-(AID A0000000031010, online-only, no ODA) on the next tap.
+Run from the laptop with the phone attached:
+
+```sh
+./gradlew :app:cardSetup
+```
+
+It installs the app and its tests, then runs `CardSetupTest` on the phone. The test calls `POST /cards` and stores the card with MK_AC sealed by an Android Keystore AES key. The next tap personalises a Visa CVN 18 contactless card (AID A0000000031010, online-only, no ODA).
+
+- The pay-server URL comes from `payServer.url` in `cfg.yml`. Set the real one in `~/.config/otium/cfg.local.yml`.
+- The owner token comes from `PAY_OWNER_TOKEN` in the env (see `template-secrets.env`). It is never typed on, or stored on, the phone.
+- Without its args `CardSetupTest` is skipped, so normal test runs never issue cards.
 
 ## Virtual card (no reader)
 

@@ -1,0 +1,3 @@
+# Product defaults. The real pay-server URL goes in ~/.config/otium/cfg.local.yml (payServer.url), never here.
+payServer:
+  url: 'https://pay.example.org'

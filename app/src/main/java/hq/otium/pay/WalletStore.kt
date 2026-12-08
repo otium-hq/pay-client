@@ -4,25 +4,15 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 
-data class PayServer(val url: String, val token: String)
-
 /**
- * Persists the issued card and the pay-server settings. MK_AC and the owner token are sealed with a Keystore key.
+ * Persists the issued card. MK_AC is sealed with a Keystore key.
  */
 class WalletStore(private val prefs: SharedPreferences, private val box: SecretBox) {
-	fun saveServer(url: String, token: String) {
-		prefs.edit().putString("server_url", url).putString("server_token", box.seal(token)).apply()
-	}
-
-	fun server(): PayServer? {
-		val url = prefs.getString("server_url", null) ?: return null
-		return PayServer(url, box.open(prefs.getString("server_token", null)!!))
-	}
-
 	fun saveCard(card: CardData) {
 		prefs.edit()
 			.putString("card_pan", card.pan)
@@ -41,15 +31,16 @@ class WalletStore(private val prefs: SharedPreferences, private val box: SecretB
 		prefs.edit().putInt("card_atc", atc).apply()
 	}
 
+	/** Stored card, or null. A card sealed under a key this install lacks is wiped: a reinstall gets a new card. */
 	fun card(): CardData? {
 		val pan = prefs.getString("card_pan", null) ?: return null
-		return CardData(
-			pan,
-			prefs.getString("card_psn", null)!!,
-			prefs.getString("card_expiry", null)!!,
-			prefs.getString("card_profile", null)!!,
-			box.open(prefs.getString("card_mk_ac", null)!!),
-		)
+		val mkAc = try {
+			box.open(prefs.getString("card_mk_ac", null)!!)
+		} catch (foreign: GeneralSecurityException) {
+			prefs.edit().clear().commit()
+			return null
+		}
+		return CardData(pan, prefs.getString("card_psn", null)!!, prefs.getString("card_expiry", null)!!, prefs.getString("card_profile", null)!!, mkAc)
 	}
 
 	companion object {

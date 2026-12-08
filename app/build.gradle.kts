@@ -1,4 +1,9 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.yaml.snakeyaml.Yaml
+
+buildscript {
+	dependencies { classpath(libs.snakeyaml) }
+}
 
 plugins {
 	id("com.android.application")
@@ -52,4 +57,26 @@ tasks.register<JavaExec>("virtualCard") {
 	val classes = layout.buildDirectory.dir("intermediates/built_in_kotlinc")
 	classpath = files(classes.map { it.dir("debugUnitTest/compileDebugUnitTestKotlin/classes") }, classes.map { it.dir("debug/compileDebugKotlin/classes") }) +
 		configurations["debugUnitTestRuntimeClasspath"]
+}
+
+// Reason: cfg.yml holds product defaults; per-machine values (the real pay-server URL) override it from cfg.local.yml
+val cfgLocal = File(System.getProperty("user.home"), ".config/otium/cfg.local.yml")
+val cfgDefaults: Map<String, Map<String, Any>> = Yaml().load(rootProject.file("cfg.yml").readText())
+val cfgOverrides: Map<String, Map<String, Any>> = if (cfgLocal.exists()) Yaml().load(cfgLocal.readText()) ?: emptyMap() else emptyMap()
+val payServerUrl = (cfgOverrides["payServer"] ?: cfgDefaults.getValue("payServer")).getValue("url").toString()
+
+// Card setup from the laptop: ./gradlew :app:cardSetup issues a card from pay-server and stores it on the phone
+tasks.register("cardSetup") {
+	dependsOn("installDebug", "installDebugAndroidTest")
+	val exec = providers
+	doLast {
+		val token = System.getenv("PAY_OWNER_TOKEN") ?: error("PAY_OWNER_TOKEN not set")
+		val output = exec.exec {
+			commandLine("adb", "shell", "am", "instrument", "-w", "-e", "class", "hq.otium.pay.CardSetupTest",
+				"-e", "payServerUrl", payServerUrl, "-e", "payServerToken", token, "hq.otium.pay.test/androidx.test.runner.AndroidJUnitRunner")
+		}.standardOutput.asText.get()
+		println(output)
+		// Reason: am instrument exits 0 even when the test fails
+		check("OK (1 test)" in output) { "card setup failed" }
+	}
 }
