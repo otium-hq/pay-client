@@ -22,7 +22,12 @@ Run from the laptop with the phone attached:
 ./gradlew :app:cardSetup
 ```
 
-It installs the app and its tests, then runs `CardSetupTest` on the phone. The test calls `POST /cards` and stores the card with MK_AC sealed by an Android Keystore AES key. The next tap personalises a Visa CVN 18 contactless card (AID A0000000031010, online-only, no ODA).
+It installs the app and its tests, then runs `CardSetupTest` on the phone (contract 1 in `research/otium-pay.md`).
+
+1. The phone makes an attested wrap key and sign key in Keystore, and pay-server issues an `otium-hmac` card bound to them.
+2. pay-server then sends up to 5 single-use cryptogram keys, one per ATC. They are wrapped to the phone's key, so they never appear in app memory.
+
+The phone never holds a master key. Each tap re-personalises the simulator card at the next key's ATC, and HceCard fills 9F26 with that key's HMAC. The TEE allows this only within 60 s of an unlock, so the flow is: unlock, then tap. After each tap the phone asks pay-server for more keys, signing the request with its sign key.
 
 - The pay-server URL comes from `payServer.url` in `cfg.yml`. Set the real one in `~/.config/otium/cfg.local.yml`.
 - The owner token comes from `PAY_OWNER_TOKEN` in the env (see `template-secrets.env`). It is never typed on, or stored on, the phone.

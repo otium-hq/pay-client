@@ -3,9 +3,11 @@ package hq.otium.pay
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Instant
 
 /**
  * Laptop-driven card setup: fetches a card from pay-server and leaves it in the app's store. Skipped without args.
@@ -21,13 +23,13 @@ class CardSetupTest {
 		val token = args.getString("payServerToken")
 		assumeTrue("needs payServerUrl and payServerToken", url != null && token != null)
 		require(url!!.startsWith("https://")) { "payServerUrl must be https" }
-		val store = WalletStore.open(InstrumentationRegistry.getInstrumentation().targetContext)
+		val context = InstrumentationRegistry.getInstrumentation().targetContext
 
 		// Act
-		val card = PayServerClient(url, token!!).createCard()
-		store.saveCard(card)
+		val card = Wallet.open(context).setUp(url, token!!, Instant.now())
 
-		// Assert
-		assertEquals(card, store.card())
+		// Assert: the card is stored and the phone holds keys to tap with
+		assertEquals(card, WalletStore.open(context).card())
+		assertTrue(DeviceKeys().held(Instant.now()).isNotEmpty())
 	}
 }

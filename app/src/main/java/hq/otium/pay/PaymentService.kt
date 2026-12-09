@@ -4,6 +4,8 @@ import android.nfc.cardemulation.HostApduService
 import android.os.Bundle
 import android.util.Log
 import emvcardsimulator.api.EmvCard
+import java.time.Instant
+import kotlin.concurrent.thread
 
 /**
  * NFC entry point for payment AIDs. Logs every APDU (tag "OtiumPay") so routing can be checked with logcat.
@@ -17,16 +19,21 @@ class PaymentService : HostApduService() {
 
 	override fun onDeactivated(reason: Int) {
 		Log.i(TAG, "deactivated, reason $reason")
-		current?.deactivated()?.let { WalletStore.open(this).saveAtc(it) }
+		// Reason: each tap used up one key, so the next tap re-personalises at the next held key's ATC
+		current = null
+		thread { runCatching { Wallet.open(this).replenish(Instant.now()) }.onFailure { Log.w(TAG, "replenish failed", it) } }
 	}
 
-	// Personalised on the first tap after start or card setup (~120 ms), then kept for the process
-	private fun card(): HceCard? = current ?: WalletStore.open(this).let { store ->
-		val data = store.card() ?: return null
+	// Personalised per tap (the first APDU pays for it) at ATC = next held key - 1, so GPO lands on that key
+	private fun card(): HceCard? = current ?: run {
+		val data = WalletStore.open(this).card() ?: return null
+		val keys = DeviceKeys()
+		val now = Instant.now()
+		val next = keys.held(now).firstOrNull() ?: 1
 		HceCard(EmvCard(EmvCard.PROTOCOL_CONTACTLESS).apply {
-			CardPersonaliser.personalise(this, data, store.atc())
+			CardPersonaliser.personalise(this, data, next - 1)
 			reset()
-		}).also { current = it }
+		}, keys.signer(now)).also { current = it }
 	}
 
 	private fun ByteArray.toHex(): String = joinToString("") { "%02X".format(it) }

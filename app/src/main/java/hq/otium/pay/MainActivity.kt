@@ -30,7 +30,8 @@ class MainActivity : Activity() {
 		super.onResume()
 		roleStatus.text = "Wallet role held: ${roleManager.isRoleHeld(RoleManager.ROLE_WALLET)}"
 		val card = WalletStore.open(this).card()
-		cardStatus.text = card?.let { "Card •••• ${it.pan.takeLast(4)}, expires ${it.expiry.takeLast(2)}/${it.expiry.take(2)}" }
+		val keys = DeviceKeys().held(java.time.Instant.now()).size
+		cardStatus.text = card?.let { "Card •••• ${it.pan.takeLast(4)}, expires ${it.expiry.takeLast(2)}/${it.expiry.take(2)}\n$keys taps ready. Unlock, then tap." }
 			?: "No card. Set up from the laptop."
 	}
 
