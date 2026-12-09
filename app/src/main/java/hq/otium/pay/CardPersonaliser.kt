@@ -7,6 +7,7 @@ import java.time.YearMonth
 /**
  * Turns a pay-server card (CardData) into a simulator card that answers like a Visa contactless (qVSDC) card.
  * Online-only: no offline data authentication, the issuer checks the ARQC. `atc` is the last used ATC.
+ * Profiles: otium-hmac (the phone; 9F26 comes from a Keystore key via HceCard) and visa-cvn18 (lab reference).
  */
 object CardPersonaliser {
 	private const val SIM_AID = "AF FF FF FF FF 12 34"
@@ -18,10 +19,13 @@ object CardPersonaliser {
 	)
 	// ISO 7813: 2 = online authorisation, 1 = no PIN restriction (taps are no-CVM)
 	private const val SERVICE_CODE = "221"
+	private val PROFILES = setOf("visa-cvn18", "otium-hmac")
+	// Reason: otium-hmac cards hold no master key; the applet's own cryptogram is replaced by HceCard's signer
+	private const val NO_MK_AC = "00000000000000000000000000000000"
 	private const val TRACK2_DISCRETIONARY = "09999"
 
 	fun personalise(card: EmvCard, data: CardData, atc: Int) {
-		require(data.profile == "visa-cvn18") { "Unsupported profile ${data.profile}" }
+		require(data.profile in PROFILES) { "Unsupported profile ${data.profile}" }
 		// Reason: the sim's Visa profile is installed under a private AID; both AIDs are 7 bytes,
 		// so swapping the text keeps every Lc valid, PPSE directory entry (4F) included
 		for (name in PROFILE_SCRIPTS) {
@@ -38,7 +42,7 @@ object CardPersonaliser {
 		val track2 = (data.pan + "D" + data.expiry + SERVICE_CODE + TRACK2_DISCRETIONARY).let { if (it.length % 2 == 1) it + "F" else it }
 		return listOf(
 			"00 A4 04 00 07 $VISA_AID",
-			"80 00 00 07 10 ${data.mkAc}", // MK_AC
+			"80 00 00 07 10 ${data.mkAc ?: NO_MK_AC}", // MK_AC
 			"80 00 00 08 01 02", // ARPC Method 2
 			"80 00 00 19 02 01 12", // Visa CVN 18
 			tag("00 5A", data.pan),

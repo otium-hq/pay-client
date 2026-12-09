@@ -19,7 +19,7 @@ class WalletStore(private val prefs: SharedPreferences, private val box: SecretB
 			.putString("card_psn", card.psn)
 			.putString("card_expiry", card.expiry)
 			.putString("card_profile", card.profile)
-			.putString("card_mk_ac", box.seal(card.mkAc))
+			.putString("card_mk_ac", box.seal(card.mkAc!!))
 			.putInt("card_atc", 0) // a new card starts counting from zero
 			.commit() // Reason: card setup runs under instrumentation, which kills the process before apply() reaches disk
 	}
