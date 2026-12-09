@@ -28,6 +28,18 @@ android {
 		includeInBundle = false
 	}
 
+	// Reason: pay-server's reference (WrappedKeyServer, the otium-hmac vector) serves both JVM and device tests
+	sourceSets {
+		getByName("test") {
+			kotlin.srcDir("src/sharedTest/java")
+			resources.srcDir("src/sharedTest/resources")
+		}
+		getByName("androidTest") {
+			kotlin.srcDir("src/sharedTest/java")
+			assets.srcDir("src/sharedTest/resources")
+		}
+	}
+
 	compileOptions {
 		sourceCompatibility = JavaVersion.VERSION_17
 		targetCompatibility = JavaVersion.VERSION_17

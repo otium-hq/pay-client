@@ -35,7 +35,15 @@ The phone never holds a master key. Each tap re-personalises the simulator card 
 
 ## Virtual card (no reader)
 
-`./gradlew :app:virtualCard --args="<card.json> [host] [port]"` personalises the card from a `POST /cards` response body with the real `CardPersonaliser` and connects it to vsmartcard-vpcd (default `localhost:35963`), so a PC/SC terminal such as emvpt can tap it. It prints `card connected` once it is attached, and each power-off ends a tap. The ATC is kept in `<card.json>.atc` across taps and restarts. It is test code and is not in the APK.
+Test code, not in the APK. It connects a card to vsmartcard-vpcd (default `localhost:35963`) so a PC/SC terminal such as emvpt can tap it. It prints `card connected` once attached, and each power-off ends a tap.
+
+- `PAY_OWNER_TOKEN=… ./gradlew :app:virtualCard --args="otium-hmac <pay-server url> [host] [port]"` runs the shipped profile.
+  - It does what the phone does, with software keys: card setup, single-use keys per ATC, a fresh card per tap, and a replenish after each tap.
+  - It prints `card <pan>`.
+  - Its keys have no attestation chain, so pay-server must accept unattested keys in its loop config.
+- `./gradlew :app:virtualCard --args="<card.json> [host] [port]"` runs the `visa-cvn18` lab card from a `POST /cards` body. The ATC is kept in `<card.json>.atc`.
+
+The otium-hmac reference for pay-server (`WrappedKeyServer.kt` and `otium-hmac-vector.json`) lives in `app/src/sharedTest`, shared by the JVM and device tests.
 
 ## Device checks
 
