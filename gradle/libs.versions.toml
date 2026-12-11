@@ -5,6 +5,9 @@ json = "20260814"
 androidxTestRunner = "1.7.0"
 androidxTestExtJunit = "1.3.0"
 snakeyaml = "2.7"
+# Reason: must equal the Kotlin that AGP bundles, or the plugin clashes on the build classpath
+kotlin = "2.2.10"
+testcontainers = "2.0.5"
 
 [libraries]
 emv-card-simulator = { module = "emvcardsimulator:emv-card-simulator-lib" }
@@ -14,6 +17,8 @@ json = { group = "org.json", name = "json", version.ref = "json" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
 snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
+testcontainers = { module = "org.testcontainers:testcontainers", version.ref = "testcontainers" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

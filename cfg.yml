@@ -1,3 +1,5 @@
 # Product defaults. The real pay-server URL goes in ~/.config/otium/cfg.local.yml (payServer.url), never here.
 payServer:
   url: 'https://pay.example.org'
+  # The pay-server build the e2e tests run in a throwaway container: the deployed one
+  image: 'registry.gitlab.com/otium-hq/pay-server:f33b6f34'

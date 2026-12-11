@@ -16,5 +16,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "OTIUM-Pay"
 include(":app")
+// Device + container end-to-end tests; need a phone or emulator attached (./gradlew :e2e:test)
+include(":e2e")
 // EMV card core, built from the fork's source (git submodule)
 includeBuild("emv-card-simulator/lib")

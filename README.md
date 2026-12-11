@@ -33,6 +33,22 @@ The phone never holds a master key. Each tap re-personalises the simulator card 
 - The owner token comes from `PAY_OWNER_TOKEN` in the env (see `template-secrets.env`). It is never typed on, or stored on, the phone.
 - Without its args `CardSetupTest` is skipped, so normal test runs never issue cards.
 
+## End-to-end test (throwaway pay-server)
+
+```sh
+ANDROID_SERIAL=<device> ./gradlew :e2e:test
+```
+
+It needs Docker and an attached phone or emulator.
+
+1. It starts pay-server `payServer.image` from `cfg.yml` in a testcontainer, with test-only secrets and an in-memory database.
+2. The device reaches the container through `adb reverse` over USB.
+3. It runs `CardSetupTest`, then asserts the card was issued and its keys uploaded.
+
+A real phone gets pay-server's `beta` profile, so its Keystore attestation is checked against Google's roots. An emulator gets `loop`, because it has no Google-rooted keys.
+
+Nothing touches the live pay-server. Debug builds allow cleartext http to `localhost` only, for this; release builds stay https-only.
+
 ## Virtual card (no reader)
 
 Test code, not in the APK. It connects a card to vsmartcard-vpcd (default `localhost:35963`) so a PC/SC terminal such as emvpt can tap it. It prints `card connected` once attached, and each power-off ends a tap.
