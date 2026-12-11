@@ -22,7 +22,8 @@ class CardSetupTest {
 		val url = args.getString("payServerUrl")
 		val token = args.getString("payServerToken")
 		assumeTrue("needs payServerUrl and payServerToken", url != null && token != null)
-		require(url!!.startsWith("https://")) { "payServerUrl must be https" }
+		// Reason: the token must not cross a network in the clear; http only for a local server over adb reverse (USB)
+		require(url!!.startsWith("https://") || url.startsWith("http://localhost:")) { "payServerUrl must be https, or http://localhost over adb reverse" }
 		val context = InstrumentationRegistry.getInstrumentation().targetContext
 
 		// Act
