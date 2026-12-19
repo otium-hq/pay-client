@@ -98,11 +98,9 @@ dependencies {
 
 // Test tool: ./gradlew :app:virtualCard --args="<card.json> [host] [port]" serves the card to vsmartcard-vpcd
 tasks.register<JavaExec>("virtualCard") {
-	dependsOn("compileProdDebugUnitTestKotlin")
 	mainClass.set("hq.otium.pay.VirtualCardKt")
-	val classes = layout.buildDirectory.dir("intermediates/built_in_kotlinc")
-	classpath = files(classes.map { it.dir("prodDebugUnitTest/compileProdDebugUnitTestKotlin/classes") }, classes.map { it.dir("prodDebug/compileProdDebugKotlin/classes") }) +
-		configurations["prodDebugUnitTestRuntimeClasspath"]
+	// Reason: the unit test task's classpath is what AGP resolves for JVM runs; resolving its configurations by hand breaks across AGP versions
+	classpath = files(tasks.named<Test>("testProdDebugUnitTest").map { it.classpath })
 }
 
 // Reason: ProdExcludesDemoTest only knows the class names it lists; this scans the dex prod actually ships
