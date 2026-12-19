@@ -1,0 +1,3 @@
+[submodule "emv-card-simulator"]
+	path = emv-card-simulator
+	url = https://github.com/mrautio/emv-card-simulator.git

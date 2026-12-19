@@ -1,0 +1,4 @@
+<resources>
+	<!-- Reason: told apart from prod on the launcher -->
+	<string name="app_name">OTIUM Pay Demo</string>
+</resources>

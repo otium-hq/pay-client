@@ -1,0 +1,5 @@
+<resources>
+	<string name="app_name">OTIUM Pay</string>
+	<string name="service_description">OTIUM Pay</string>
+	<string name="aid_group_description">OTIUM Pay payment card</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Square wallet banner, required for payment-category services -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+	<path android:fillColor="#1B5E20" android:pathData="M0,0h96v96h-96z" />
+	<path android:fillColor="#FFFFFF" android:pathData="M18,30h60v36h-60z" />
+</vector>

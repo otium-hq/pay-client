@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Demo flavor: an offline app that taps itself. Not a payment app, so no HCE service and no Wallet screen -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools">
+	<!-- Reason: no real taps, so any Android 15 phone or emulator can install it -->
+	<uses-feature android:name="android.hardware.nfc.hce" android:required="false" tools:replace="android:required" />
+	<application android:icon="@mipmap/ic_launcher">
+		<activity android:name=".MainActivity" tools:node="remove" />
+		<service android:name=".PaymentService" tools:node="remove" />
+		<activity
+			android:name=".DemoActivity"
+			android:exported="true"
+			android:theme="@android:style/Theme.DeviceDefault.DayNight">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity>
+	</application>
+</manifest>
