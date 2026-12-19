@@ -1,5 +1,7 @@
 # OTIUM Pay
 
+![](https://img.shields.io/gitlab/pipeline-status/otium-hq/pay-client?branch=main&logo=gitlab)
+
 Open-source Android tap-to-pay (HCE) app for de-Googled phones. Holds the Wallet role (Android 15+) and answers payment
 AIDs with an EMV card from the [emv-card-simulator](https://github.com/mrautio/emv-card-simulator) applet (git submodule).
 
