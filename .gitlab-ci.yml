@@ -3,12 +3,12 @@ stages:
   - publish
   - mirror
 
-# The runner is a Debian shell executor with JDK 21 and the Android SDK ($ANDROID_HOME) installed.
+# The runner is the build host's shell executor, with JDK 21 and the Android SDK ($ANDROID_HOME) from platform's host/toolset.nix.
 # Device tests (Keystore, HCE) need a phone or emulator and run locally; see README.
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
-  # Reason: the demo is what the owner ships for now; set project CI variable PUBLISH_DEMO=false to turn the publish job off without editing this file
+  # Reason: with no issuer behind it, the demo is the build owners install; set project CI variable PUBLISH_DEMO=false to turn the publish job off without editing this file
   PUBLISH_DEMO: "true"
 
 check:
@@ -26,7 +26,7 @@ check:
         - app/build/test-results/**/TEST-*.xml
         - demo-issuer/build/test-results/**/TEST-*.xml
 
-# Hands the signed demo APK to the tower's F-Droid inbox; the tower signs it into the repo index.
+# Hands the signed demo APK to the build host's F-Droid inbox; the build host signs it into the repo index.
 publish:
   stage: publish
   variables:
@@ -41,7 +41,7 @@ publish:
     # Reason: the watcher ignores dotfiles, so the rename is what publishes a complete file
     - cp "$APK" "$INBOX/.$PACKAGE.apk.part"
     - mv "$INBOX/.$PACKAGE.apk.part" "$INBOX/$PACKAGE.apk"
-    # Reason: the job passes only once the tower has signed this exact build into the index
+    # Reason: the job passes only once the build host has signed this exact build into the index
     - |
       for i in $(seq 60); do
         python3 -c "import json,sys,urllib.request as u; v=json.load(u.urlopen(sys.argv[1]+'/index-v2.json'))['packages'].get(sys.argv[3],{}).get('versions',{}); sys.exit(int(sys.argv[2]) not in [x['manifest']['versionCode'] for x in v.values()])" "$FDROID_REPO_URL" "$CI_PIPELINE_IID" "$PACKAGE" && exit 0
